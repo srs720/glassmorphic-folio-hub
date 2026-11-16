@@ -29,6 +29,12 @@ describe("submission notifications", () => {
     assert.ok(bodies[0]?.text.includes("Test\\_User"));
     assert.equal(bodies[1]?.text.endsWith("Go to Admin Panel to approve."), true);
   });
+  it("reports whether Telegram accepted a scheduled alert", async () => {
+    const accepted = await notifyTelegram("test-only", "cv", { name: "Test", email: "test@example.com", detail: "Test" }, (async () => Response.json({ ok: true })) as typeof fetch);
+    const rejected = await notifyTelegram("test-only", "cv", { name: "Test", email: "test@example.com", detail: "Test" }, (async () => Response.json({ ok: false })) as typeof fetch);
+    assert.equal(accepted, undefined);
+    assert.equal(rejected, undefined);
+  });
   it("swallows transport and Telegram rejection failures", async () => {
     assert.equal(await notifyTelegram(undefined, "cv", { name: "Test", email: "test@example.com", detail: "Test" }), undefined);
     assert.equal(await notifyTelegram("test-only", "cv", { name: "Test", email: "test@example.com", detail: "Test" }, (async () => { throw new Error("offline"); }) as typeof fetch), undefined);

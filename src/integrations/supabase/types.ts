@@ -179,6 +179,41 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_event_reminder_runs: {
+        Row: {
+          claimed_at: string
+          event_date: string
+          event_id: string
+          event_time: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          claimed_at?: string
+          event_date: string
+          event_id: string
+          event_time: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          claimed_at?: string
+          event_date?: string
+          event_id?: string
+          event_time?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_event_reminder_runs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "crm_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_events: {
         Row: {
           created_at: string
@@ -886,6 +921,16 @@ export type Database = {
           expires_at: string
           status: string
           user_name: string
+        }[]
+      }
+      claim_due_crm_event_reminders: {
+        Args: never
+        Returns: {
+          event_date: string
+          event_id: string
+          event_time: string
+          is_public: boolean
+          title: string
         }[]
       }
       get_crm_reminder_digest: { Args: never; Returns: Json }

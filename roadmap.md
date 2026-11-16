@@ -4,5 +4,5 @@
 - [ ] Add private-by-default CRM profile and event storage with public-only read paths.
 - [ ] Build admin contact/event management and public profile sharing.
 - [ ] Show today's public birthdays and events on the homepage.
-- [ ] Set up and verify the daily Bangladesh-time Telegram reminder schedule.
-- [ ] Verify new routes, admin CRUD, security policies, and preview build.
+- [ ] Run authenticated minute-level CRM checks for daily Bangladesh-time reminders and one-time event alerts.
+- [ ] Verify reminder retries, timezone handling, and preview build.

@@ -1,20 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-/**
- * Daily midnight (Asia/Dhaka) CRM reminder callback, triggered by pg_cron.
- * Bearer = publishable key (stray-traffic filter only). Idempotent via
- * crm_reminder_runs: the day marker is written only after a successful send,
- * so a failure leaves the day free for a retry.
- */
+function escapeMarkdown(value: string) {
+  return value.replace(/[\\_*`\[\]]/g, "\\$&");
+}
+
+/** Minute-level CRM reminder callback; database functions use Bangladesh time. */
 export const Route = createFileRoute("/api/public/hooks/crm-reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const bearer = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-        if (!bearer || bearer !== process.env["SUPABASE_PUBLISHABLE_KEY"]) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
-        }
         try {
+          const { authenticateCronRequest } = await import("@/integrations/supabase/cron-auth");
+          const unauthorized = await authenticateCronRequest(request);
+          if (unauthorized) return unauthorized;
+
           const [{ supabaseAdmin }, { sendTelegramMessage }] = await Promise.all([
             import("@/integrations/supabase/client.server"),
             import("@/lib/telegram.server"),
@@ -26,31 +25,68 @@ export const Route = createFileRoute("/api/public/hooks/crm-reminders")({
             birthdays: Array<{ name: string; relation: string | null; is_public: boolean }>;
             events: Array<{ title: string; event_time: string | null; is_public: boolean }>;
           };
-          const lines: string[] = [`⏰ *Daily Reminder* — ${digest.today ?? ""} (Asia/Dhaka)`];
-          if (digest.birthdays.length > 0) {
-            lines.push("", "🎂 *Birthdays today*");
-            for (const b of digest.birthdays) {
-              lines.push(`• ${b.name}${b.relation ? ` (${b.relation})` : ""}${b.is_public ? "" : " 🔒"}`);
+          let dailySent = false;
+          if (digest.today) {
+            const { data: alreadySent, error: checkError } = await supabaseAdmin
+              .from("crm_reminder_runs" as any)
+              .select("run_date")
+              .eq("run_date", digest.today)
+              .maybeSingle();
+            if (checkError) throw new Error(checkError.message);
+            if (!alreadySent) {
+              const lines: string[] = [`⏰ *Daily Reminder* — ${digest.today} (Asia/Dhaka)`];
+              if (digest.birthdays.length > 0) {
+                lines.push("", "🎂 *Birthdays today*");
+                for (const birthday of digest.birthdays) {
+                  const relation = birthday.relation ? ` (${escapeMarkdown(birthday.relation)})` : "";
+                  lines.push(`• ${escapeMarkdown(birthday.name)}${relation}${birthday.is_public ? "" : " 🔒"}`);
+                }
+              }
+              if (digest.events.length > 0) {
+                lines.push("", "📅 *Events today*");
+                for (const event of digest.events) {
+                  const time = event.event_time ? `${String(event.event_time).slice(0, 5)} — ` : "";
+                  lines.push(`• ${time}${escapeMarkdown(event.title)}${event.is_public ? "" : " 🔒"}`);
+                }
+              }
+              if (digest.birthdays.length === 0 && digest.events.length === 0) {
+                lines.push("", "No reminders for today.");
+              }
+              dailySent = await sendTelegramMessage(process.env["TELEGRAM_BOT_TOKEN"], lines.join("\n"));
+              if (dailySent) {
+                const { error: insertError } = await supabaseAdmin
+                  .from("crm_reminder_runs" as any)
+                  .insert({ run_date: digest.today });
+                if (insertError && insertError.code !== "23505") throw new Error(insertError.message);
+              }
             }
           }
-          if (digest.events.length > 0) {
-            lines.push("", "📅 *Events today*");
-            for (const e of digest.events) {
-              const time = e.event_time ? `${String(e.event_time).slice(0, 5)} — ` : "";
-              lines.push(`• ${time}${e.title}${e.is_public ? "" : " 🔒"}`);
-            }
+
+          const { data: dueEvents, error: eventError } = await (supabaseAdmin.rpc as any)("claim_due_crm_event_reminders");
+          if (eventError) throw new Error(eventError.message);
+          const events = (dueEvents ?? []) as Array<{
+            event_id: string; event_date: string; event_time: string; title: string; is_public: boolean;
+          }>;
+          let eventAlertsSent = true;
+          if (events.length > 0) {
+            const lines = ["⏰ *Event time reminder* (Asia/Dhaka)", ...events.map((event) =>
+              `• ${String(event.event_time).slice(0, 5)} — ${escapeMarkdown(event.title)}${event.is_public ? "" : " 🔒"}`,
+            )];
+            eventAlertsSent = await sendTelegramMessage(process.env["TELEGRAM_BOT_TOKEN"], lines.join("\n"));
+            const { error: updateError } = await supabaseAdmin
+              .from("crm_event_reminder_runs" as any)
+              .update(eventAlertsSent
+                ? { status: "sent", sent_at: new Date().toISOString() }
+                : { status: "pending", claimed_at: null })
+              .eq("event_date", digest.today)
+              .in("event_id", events.map((event) => event.event_id));
+            if (updateError) throw new Error(updateError.message);
           }
-          if (digest.birthdays.length === 0 && digest.events.length === 0) {
-            lines.push("", "No reminders for today.");
+
+          if ((!dailySent && digest.today) || !eventAlertsSent) {
+            return Response.json({ ok: false, dailySent, eventAlertsSent }, { status: 502 });
           }
-          await sendTelegramMessage(process.env["TELEGRAM_BOT_TOKEN"], lines.join("\n"));
-          const { error: insErr } = await supabaseAdmin
-            .from("crm_reminder_runs" as any)
-            .insert({ run_date: digest.today });
-          if (insErr && insErr.code !== "23505") {
-            console.error("Reminder day marker failed:", insErr.message);
-          }
-          return Response.json({ ok: true });
+          return Response.json({ ok: true, dailySent, eventCount: events.length });
         } catch (err) {
           console.error("CRM reminder failed", err);
           return Response.json({ error: "Reminder failed" }, { status: 500 });

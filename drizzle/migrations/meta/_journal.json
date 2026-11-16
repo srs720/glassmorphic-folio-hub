@@ -50,6 +50,13 @@
       "when": 1794562067593,
       "tag": "0006_tighten_public_submission_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794809518232,
+      "tag": "0007_crm_event_reminder_claims",
+      "breakpoints": true
     }
   ]
 }

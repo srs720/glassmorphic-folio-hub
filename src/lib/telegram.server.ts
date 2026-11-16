@@ -9,7 +9,7 @@ export async function sendTelegramMessage(
   token: string | undefined,
   text: string,
   transport: typeof fetch = fetch,
-): Promise<void> {
+): Promise<boolean> {
   try {
     if (!token) throw new Error("Telegram token is not configured");
     const response = await transport(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -20,13 +20,18 @@ export async function sendTelegramMessage(
     });
     if (!response.ok) {
       console.error("Telegram notification failed", { status: response.status });
-      return;
+      return false;
     }
     const result = await response.json() as { ok?: boolean };
-    if (result.ok !== true) console.error("Telegram notification was rejected");
+    if (result.ok !== true) {
+      console.error("Telegram notification was rejected");
+      return false;
+    }
+    return true;
   } catch {
     // Never log fetch errors or URLs: Telegram includes the private token in its URL.
     console.error("Telegram message could not be delivered; app state remains saved");
+    return false;
   }
 }
 
