@@ -322,17 +322,23 @@ export type Database = {
       }
       crm_reminder_runs: {
         Row: {
+          claimed_at: string | null
           run_date: string
           sent_at: string
+          status: string
         }
         ComputedFields: never
         Insert: {
+          claimed_at?: string | null
           run_date: string
           sent_at?: string
+          status?: string
         }
         Update: {
+          claimed_at?: string | null
           run_date?: string
           sent_at?: string
+          status?: string
         }
         Relationships: []
       }
@@ -946,6 +952,10 @@ export type Database = {
           status: string
           user_name: string
         }[]
+      }
+      claim_crm_daily_reminder: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       claim_due_crm_event_reminders: {
         Args: Record<PropertyKey, never>

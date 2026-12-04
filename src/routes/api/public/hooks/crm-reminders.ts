@@ -26,14 +26,11 @@ export const Route = createFileRoute("/api/public/hooks/crm-reminders")({
             events: Array<{ title: string; event_time: string | null; is_public: boolean }>;
           };
           let dailySent = false;
+          let dailyOk = true;
           if (digest.today) {
-            const { data: alreadySent, error: checkError } = await supabaseAdmin
-              .from("crm_reminder_runs" as any)
-              .select("run_date")
-              .eq("run_date", digest.today)
-              .maybeSingle();
-            if (checkError) throw new Error(checkError.message);
-            if (!alreadySent) {
+            const { data: claimedDate, error: claimError } = await (supabaseAdmin.rpc as any)("claim_crm_daily_reminder");
+            if (claimError) throw new Error(claimError.message);
+            if (claimedDate) {
               const lines: string[] = [`⏰ *Daily Reminder* — ${digest.today} (Asia/Dhaka)`];
               if (digest.birthdays.length > 0) {
                 lines.push("", "🎂 *Birthdays today*");
@@ -53,12 +50,15 @@ export const Route = createFileRoute("/api/public/hooks/crm-reminders")({
                 lines.push("", "No reminders for today.");
               }
               dailySent = await sendTelegramMessage(process.env["TELEGRAM_BOT_TOKEN"], lines.join("\n"));
-              if (dailySent) {
-                const { error: insertError } = await supabaseAdmin
-                  .from("crm_reminder_runs" as any)
-                  .insert({ run_date: digest.today });
-                if (insertError && insertError.code !== "23505") throw new Error(insertError.message);
-              }
+              dailyOk = dailySent;
+              const { error: updateError } = await supabaseAdmin
+                .from("crm_reminder_runs" as any)
+                .update(dailySent
+                  ? { status: "sent", sent_at: new Date().toISOString() }
+                  : { status: "pending", claimed_at: null })
+                .eq("run_date", digest.today)
+                .eq("status", "sending");
+              if (updateError) throw new Error(updateError.message);
             }
           }
 
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/api/public/hooks/crm-reminders")({
             if (updateError) throw new Error(updateError.message);
           }
 
-          if ((!dailySent && digest.today) || !eventAlertsSent) {
+          if (!dailyOk || !eventAlertsSent) {
             return Response.json({ ok: false, dailySent, eventAlertsSent }, { status: 502 });
           }
           return Response.json({ ok: true, dailySent, eventCount: events.length });

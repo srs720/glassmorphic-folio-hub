@@ -4,5 +4,5 @@
 - [ ] Add private-by-default CRM profile and event storage with public-only read paths.
 - [ ] Build admin contact/event management and public profile sharing.
 - [ ] Show today's public birthdays and events on the homepage.
-- [ ] Run authenticated minute-level CRM checks for daily Bangladesh-time reminders and one-time event alerts.
-- [ ] Verify reminder retries, timezone handling, and preview build.
+- [x] Run authenticated minute-level CRM checks for daily Bangladesh-time reminders and one-time event alerts.
+- [x] Verify reminder retries, timezone handling, and preview build.
