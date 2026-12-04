@@ -23,6 +23,7 @@ export type Database = {
           topic: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -50,6 +51,7 @@ export type Database = {
           id: string
           used: boolean
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -90,6 +92,7 @@ export type Database = {
           title_bn: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           content_bn?: string | null
@@ -149,6 +152,7 @@ export type Database = {
           title_bn: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -188,6 +192,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           event_date: string
@@ -228,6 +233,7 @@ export type Database = {
           title_bn: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -275,6 +281,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           bio_bn?: string | null
@@ -318,6 +325,7 @@ export type Database = {
           run_date: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           run_date: string
           sent_at?: string
@@ -336,6 +344,7 @@ export type Database = {
           id: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           clicks?: number
           created_at?: string
@@ -354,54 +363,55 @@ export type Database = {
       }
       cv_content: {
         Row: {
-          achievements_awards: Json
+          achievements_awards: NonNullable<Json>
           contact_address: string
           contact_email: string
           contact_phone: string
           created_at: string
-          experience: Json
+          experience: NonNullable<Json>
           github_url: string
           id: string
-          languages: Json
+          languages: NonNullable<Json>
           linkedin_url: string
           professional_summary: string
-          projects: Json
-          skill_groups: Json
-          skills: Json
+          projects: NonNullable<Json>
+          skill_groups: NonNullable<Json>
+          skills: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          achievements_awards?: Json
+          achievements_awards?: NonNullable<Json>
           contact_address?: string
           contact_email?: string
           contact_phone?: string
           created_at?: string
-          experience?: Json
+          experience?: NonNullable<Json>
           github_url?: string
           id?: string
-          languages?: Json
+          languages?: NonNullable<Json>
           linkedin_url?: string
           professional_summary?: string
-          projects?: Json
-          skill_groups?: Json
-          skills?: Json
+          projects?: NonNullable<Json>
+          skill_groups?: NonNullable<Json>
+          skills?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
-          achievements_awards?: Json
+          achievements_awards?: NonNullable<Json>
           contact_address?: string
           contact_email?: string
           contact_phone?: string
           created_at?: string
-          experience?: Json
+          experience?: NonNullable<Json>
           github_url?: string
           id?: string
-          languages?: Json
+          languages?: NonNullable<Json>
           linkedin_url?: string
           professional_summary?: string
-          projects?: Json
-          skill_groups?: Json
-          skills?: Json
+          projects?: NonNullable<Json>
+          skill_groups?: NonNullable<Json>
+          skills?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -419,6 +429,7 @@ export type Database = {
           user_email: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -461,6 +472,7 @@ export type Database = {
           title_bn: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -501,6 +513,7 @@ export type Database = {
           sender_email: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_password?: string
           created_at?: string
@@ -529,6 +542,7 @@ export type Database = {
           title_bn: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -562,6 +576,7 @@ export type Database = {
           message: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           created_at?: string
@@ -595,6 +610,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -638,6 +654,7 @@ export type Database = {
           text_bn: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           author_bn?: string | null
@@ -674,6 +691,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -703,6 +721,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -750,6 +769,7 @@ export type Database = {
           updated_at: string
           youtube_url: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           bio?: string
@@ -816,6 +836,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -841,6 +862,7 @@ export type Database = {
           sort_order: number
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon_name?: string
@@ -869,6 +891,7 @@ export type Database = {
           id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           author_role?: string
@@ -896,6 +919,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -924,7 +948,7 @@ export type Database = {
         }[]
       }
       claim_due_crm_event_reminders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           event_date: string
           event_id: string
@@ -933,9 +957,15 @@ export type Database = {
           title: string
         }[]
       }
-      get_crm_reminder_digest: { Args: never; Returns: Json }
+      get_crm_reminder_digest: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_cv_for_email: { Args: { _email: string }; Returns: Json }
-      get_public_crm_calendar: { Args: never; Returns: Json }
+      get_public_crm_calendar: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_public_crm_profile: {
         Args: { _slug: string }
         Returns: {
