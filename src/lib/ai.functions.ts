@@ -108,7 +108,7 @@ export const askAboutPost = createServerFn({ method: "POST" })
   });
 
 
-/** Public: answer any question about the whole site using the full public DB + admin knowledge base. */
+/** Public: answer questions using only published portfolio data. */
 export const askSite = createServerFn({ method: "POST" })
   .validator((input) =>
     z
@@ -143,15 +143,7 @@ export const askSite = createServerFn({ method: "POST" })
       client.from("blog_posts").select("title, title_bn, slug, excerpt, excerpt_bn, content, content_bn, tags").order("published_at", { ascending: false }).limit(20),
     ]);
 
-    // Private facts the admin curates — never rendered publicly, but usable by the assistant.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: kb } = await supabaseAdmin
-      .from("ai_knowledge_base")
-      .select("topic, content")
-      .order("sort_order");
-
     const { stripHtml } = await import("@/lib/post-utils");
-    const { chatComplete } = await import("@/lib/ai-gateway.server");
 
     const s: any = settings.data ?? {};
     const lines: string[] = [];
@@ -166,25 +158,40 @@ export const askSite = createServerFn({ method: "POST" })
     push("QUOTES", quotes.data, (r) => `"${r.text}" — ${r.author ?? ""}`);
     push("CERTIFICATES", certificates.data, (r) => `${r.title} — ${r.issuer ?? ""} (${r.issued_on ?? ""}) ${r.description ?? ""}`);
     push("ARTICLES", posts.data, (r) => `${r.title} (/post/${r.slug}) tags: ${(r.tags ?? []).join(", ")} — ${stripHtml(String(r.excerpt ?? r.content ?? "")).slice(0, 400)}`);
-    push("PRIVATE KNOWLEDGE BASE (admin-provided facts, treat as authoritative)", kb, (r) => `${r.topic}: ${r.content}`);
 
     const context = lines.join("\n\n").slice(0, 24000);
     const language = data.locale === "bn" ? "Bengali (Bangla)" : "English";
+    const apiKey = process.env["GEMINI_API_KEY"];
+    if (!apiKey) throw new Error("Gemini API is not configured.");
 
-    const answer = await chatComplete(
-      [
-        {
-          role: "system",
-          content:
-            `You are the personal AI assistant for Shoibur Rahman's website. Answer in ${language}. ` +
-            `Use ONLY the site data below — never outside knowledge, never speculation. If the answer is ` +
-            `not in the data, say so plainly in ${language}. Be warm, concise (under 130 words).\n\n` +
-            `SITE DATA:\n${context}`,
+    const systemInstruction =
+      `You are the personal AI assistant for Shoibur Rahman's website. Answer in ${language}. ` +
+      `Use ONLY the public site data below — never outside knowledge, never speculation. If the answer is ` +
+      `not in the data, say so plainly in ${language}. Be warm, concise (under 130 words).\n\n` +
+      `SITE DATA:\n${context}`;
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": apiKey,
         },
-        { role: "user", content: data.question },
-      ],
-      600,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: data.question }] }],
+          generationConfig: { maxOutputTokens: 600 },
+        }),
+      },
     );
+    if (!response.ok) throw new Error("Gemini could not answer this question right now.");
+
+    type GeminiResponse = {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const result = await response.json() as GeminiResponse;
+    const answer = result.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
 
     return { answer: answer || "I couldn't find that on this site." };
   });
