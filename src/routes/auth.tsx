@@ -1,9 +1,12 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>) =>
+    typeof search["next"] === "string" ? { next: oauthReturnPath(search["next"]) } : {},
   head: () => ({
     meta: [
       { title: "Admin Sign In | Shoibur Rahman" },
@@ -19,16 +22,16 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const navigate = useNavigate();
+  const next = Route.useSearch().next ?? "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/admin" });
+      if (data.session) window.location.assign(next || "/admin");
     });
-  }, [navigate]);
+  }, [next]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -37,7 +40,7 @@ function AuthPage() {
     setLoading(false);
     if (error) return toast.error("Invalid credentials");
     toast.success("Welcome back");
-    navigate({ to: "/admin" });
+    window.location.assign(next || "/admin");
   }
 
   return (
@@ -65,7 +68,11 @@ function AuthPage() {
             <button disabled={loading} className="btn-primary mt-2" type="submit">
               {loading ? "…" : "Sign in"}
             </button>
-            <Link to="/forgot-password" className="text-center text-sm text-muted-foreground hover:text-foreground">
+            <Link
+              to="/forgot-password"
+              search={next ? { next } : {}}
+              className="text-center text-sm text-muted-foreground hover:text-foreground"
+            >
               Forgot password?
             </Link>
           </form>

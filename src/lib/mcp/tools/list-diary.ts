@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { errorResult, jsonResult, supabaseAnon } from "../supabase";
+import { errorResult, jsonResult, supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "list_diary",
@@ -11,14 +11,21 @@ export default defineTool({
     section: z.enum(["people", "hobbies", "quotes"]).describe("Which diary section to read."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ section }) => {
+  handler: async ({ section }, ctx) => {
+    if (!ctx.isAuthenticated()) return errorResult("Sign in is required.");
+    const client = supabaseForUser(ctx);
+    if (section === "people") {
+      const { data, error } = await client.rpc("get_public_people");
+      if (error) return errorResult(error.message);
+      return jsonResult(data ?? []);
+    }
+
     const columns = {
-      people: "category, name, name_bn, relation, relation_bn, note, note_bn",
       hobbies: "title, title_bn, description, description_bn",
       quotes: "text, text_bn, author, author_bn",
     }[section];
 
-    const { data, error } = await supabaseAnon().from(section).select(columns).order("sort_order");
+    const { data, error } = await client.from(section).select(columns).order("sort_order");
     if (error) return errorResult(error.message);
     return jsonResult(data ?? []);
   },

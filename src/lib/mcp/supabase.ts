@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { ToolContext } from "@lovable.dev/mcp-js";
 
 type RuntimeGlobals = typeof globalThis & {
   Deno?: { env?: { get?: (name: string) => string | undefined } };
@@ -47,19 +48,13 @@ function supabasePublishableKey(): string {
   throw new Error("SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required");
 }
 
-/** No caller identity — RLS runs as `anon`. Public tools only. */
-export function supabaseAnon() {
-  const key = supabasePublishableKey();
-  return createClient(supabaseProjectUrl(), key, {
+/** MCP calls use the verified OAuth caller identity and database RLS. */
+export function supabaseForUser(ctx: ToolContext) {
+  const token = ctx.getToken();
+  if (!token) throw new Error("An authenticated OAuth token is required.");
+  return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
+    global: { headers: { Authorization: `Bearer ${token}` } },
   });
 }
 

@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin/people")({
       imageField: "image_path",
       imageFolder: "people",
       fields: [
+        { key: "is_public", label: "Show publicly", type: "boolean" },
         { key: "category", label: "Category", type: "select", options: ["family", "teacher", "friend"] },
         { key: "name", label: "Name (EN)" },
         { key: "name_bn", label: "নাম (BN)" },

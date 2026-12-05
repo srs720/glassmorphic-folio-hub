@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { errorResult, jsonResult, supabaseAnon } from "../supabase";
+import { errorResult, jsonResult, supabaseForUser } from "../supabase";
 import { stripHtml } from "@/lib/post-utils";
 
 export default defineTool({
@@ -9,8 +9,9 @@ export default defineTool({
   description: "Read the full text of one published article by its slug, in English and Bengali when available.",
   inputSchema: { slug: z.string().trim().min(1).max(120).describe("The article slug, e.g. `my-article`.") },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ slug }) => {
-    const { data, error } = await supabaseAnon()
+  handler: async ({ slug }, ctx) => {
+    if (!ctx.isAuthenticated()) return errorResult("Sign in is required.");
+    const { data, error } = await supabaseForUser(ctx)
       .from("blog_posts")
       .select("title, title_bn, slug, excerpt, excerpt_bn, content, content_bn, tags, published_at")
       .eq("slug", slug)

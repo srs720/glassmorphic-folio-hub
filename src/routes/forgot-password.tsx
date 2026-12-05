@@ -4,8 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { requestPasswordOtp, resetPasswordWithOtp } from "@/lib/auth-reset.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/forgot-password")({
+  validateSearch: (search: Record<string, unknown>) =>
+    typeof search["next"] === "string" ? { next: oauthReturnPath(search["next"]) } : {},
   head: () => ({
     meta: [
       { title: "Reset Password | Shoibur Rahman" },
@@ -21,6 +24,7 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPasswordPage() {
+  const next = Route.useSearch().next ?? "";
   const requestOtp = useServerFn(requestPasswordOtp);
   const resetPw = useServerFn(resetPasswordWithOtp);
   const navigate = useNavigate();
@@ -55,11 +59,12 @@ function ForgotPasswordPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         toast.success("Password updated. Please sign in.");
-        navigate({ to: "/auth", replace: true });
+        navigate({ to: "/auth", search: next ? { next } : {}, replace: true });
         return;
       }
       toast.success("Password updated");
-      navigate({ to: "/admin", replace: true });
+      if (next) window.location.assign(next);
+      else navigate({ to: "/admin", replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Reset failed");
     } finally {
@@ -71,7 +76,9 @@ function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="mb-4 text-center">
-          <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground">← back to sign in</Link>
+          <Link to="/auth" search={next ? { next } : {}} className="text-sm text-muted-foreground hover:text-foreground">
+            ← back to sign in
+          </Link>
         </div>
         <div className="glass-strong p-8">
           <h1 className="text-2xl font-bold tracking-tight">Reset password</h1>

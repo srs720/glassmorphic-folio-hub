@@ -1,8 +1,9 @@
 - [x] Add server-only Telegram notifications after successful contact and CV saves.
 - [x] Verify contact/CV saves, duplicate handling, and non-blocking Telegram failures.
 - [x] Confirm Telegram accepted a test alert after the bot was started.
-- [ ] Add private-by-default CRM profile and event storage with public-only read paths.
-- [ ] Build admin contact/event management and public profile sharing.
-- [ ] Show today's public birthdays and events on the homepage.
+- [x] Add private-by-default CRM profile and event storage with public-only read paths.
+- [x] Build admin contact/event management and public profile sharing.
+- [x] Show today's public birthdays and events on the homepage.
 - [x] Run authenticated minute-level CRM checks for daily Bangladesh-time reminders and one-time event alerts.
 - [x] Verify reminder retries, timezone handling, and preview build.
+- [x] Protect MCP with OAuth and narrow anonymous reads of portfolio settings and people.

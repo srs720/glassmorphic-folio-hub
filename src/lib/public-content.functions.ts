@@ -32,9 +32,9 @@ export type PublicContent = {
 export const getPublicContent = createServerFn({ method: "GET" }).handler(async (): Promise<PublicContent> => {
   const sb = serverPublicClient();
   const [settings, socials, people, education, hobbies, certificates, posts, quotes] = await Promise.all([
-    sb.from("site_settings").select("*").limit(1).maybeSingle(),
+    sb.rpc("get_public_site_settings"),
     sb.from("social_links").select("*").order("sort_order"),
-    sb.from("people").select("*").order("sort_order"),
+    sb.rpc("get_public_people"),
     sb.from("education_entries").select("*").order("sort_order"),
     sb.from("hobbies").select("*").order("sort_order"),
     sb.from("certificates").select("*").order("sort_order"),
@@ -43,9 +43,12 @@ export const getPublicContent = createServerFn({ method: "GET" }).handler(async 
   ]);
 
   return {
-    settings: settings.data ?? null,
+    settings:
+      settings.data && typeof settings.data === "object" && !Array.isArray(settings.data)
+        ? settings.data
+        : null,
     socials: socials.data ?? [],
-    people: people.data ?? [],
+    people: Array.isArray(people.data) ? people.data : [],
     education: education.data ?? [],
     hobbies: hobbies.data ?? [],
     certificates: certificates.data ?? [],

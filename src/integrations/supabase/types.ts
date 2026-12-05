@@ -607,6 +607,7 @@ export type Database = {
           created_at: string
           id: string
           image_path: string | null
+          is_public: boolean
           name: string
           name_bn: string | null
           note: string | null
@@ -622,6 +623,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_path?: string | null
+          is_public?: boolean
           name: string
           name_bn?: string | null
           note?: string | null
@@ -636,6 +638,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_path?: string | null
+          is_public?: boolean
           name?: string
           name_bn?: string | null
           note?: string | null
@@ -992,6 +995,11 @@ export type Database = {
           relation_bn: string
           slug: string
         }[]
+      }
+      get_public_people: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_public_site_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       has_role: {
         Args: {

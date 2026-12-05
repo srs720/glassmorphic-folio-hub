@@ -134,9 +134,9 @@ export const askSite = createServerFn({ method: "POST" })
     });
 
     const [settings, education, people, hobbies, quotes, certificates, posts] = await Promise.all([
-      client.from("site_settings").select("*").limit(1).maybeSingle(),
+      client.rpc("get_public_site_settings"),
       client.from("education_entries").select("kind, title, title_bn, institution, institution_bn, period, description, description_bn").order("sort_order"),
-      client.from("people").select("category, name, name_bn, relation, relation_bn, note, note_bn").order("sort_order"),
+      client.rpc("get_public_people"),
       client.from("hobbies").select("title, title_bn, description, description_bn").order("sort_order"),
       client.from("quotes").select("text, text_bn, author, author_bn").order("sort_order"),
       client.from("certificates").select("title, title_bn, issuer, issuer_bn, description, issued_on").order("sort_order"),
@@ -161,7 +161,7 @@ export const askSite = createServerFn({ method: "POST" })
       if (rows && rows.length) lines.push(`${label}:\n` + rows.map((r) => `- ${fmt(r)}`).join("\n"));
     };
     push("EDUCATION", education.data, (r) => `[${r.kind}] ${r.title} / ${r.title_bn ?? ""} — ${r.institution ?? ""} (${r.period ?? ""}) ${r.description ?? ""}`);
-    push("PEOPLE", people.data, (r) => `[${r.category}] ${r.name} / ${r.name_bn ?? ""} — ${r.relation ?? ""} ${r.note ?? ""}`);
+    push("PEOPLE", Array.isArray(people.data) ? people.data : [], (r) => `[${r.category}] ${r.name} / ${r.name_bn ?? ""} — ${r.relation ?? ""} ${r.note ?? ""}`);
     push("HOBBIES & MEMORIES", hobbies.data, (r) => `${r.title} / ${r.title_bn ?? ""} — ${r.description ?? ""}`);
     push("QUOTES", quotes.data, (r) => `"${r.text}" — ${r.author ?? ""}`);
     push("CERTIFICATES", certificates.data, (r) => `${r.title} — ${r.issuer ?? ""} (${r.issued_on ?? ""}) ${r.description ?? ""}`);

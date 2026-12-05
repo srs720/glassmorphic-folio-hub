@@ -4,6 +4,7 @@ import {
   Twitter, Instagram, Globe, Link as LinkIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { publicContentQuery } from "@/lib/public-content";
 
 const ICON_MAP: Record<string, typeof Github> = {
   github: Github, linkedin: Linkedin, twitter: Twitter, x: Twitter,
@@ -15,8 +16,8 @@ export type ContactLink = { key: string; label: string; href: string; icon: stri
 
 export function useContactLinks() {
   const settings = useQuery({
-    queryKey: ["site_settings"],
-    queryFn: async () => (await supabase.from("site_settings").select("*").limit(1).maybeSingle()).data as any,
+    ...publicContentQuery,
+    select: (content) => content.settings,
   });
   const socials = useQuery({
     queryKey: ["social_links"],

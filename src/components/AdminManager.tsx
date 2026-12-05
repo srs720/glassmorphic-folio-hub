@@ -5,6 +5,7 @@ import { Plus, Trash2, Pencil, X, Upload, GripVertical } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFile, deleteFile } from "@/lib/portfolio";
 import { SignedImage } from "@/components/SignedImage";
+import { adminFieldDefault } from "@/lib/admin-field-defaults";
 
 export type FieldDef = {
   key: string;
@@ -154,7 +155,7 @@ function ManagerForm({
   const [values, setValues] = useState<Record<string, any>>(() => {
     const base: Record<string, any> = { sort_order: 0 };
     for (const f of cfg.fields) {
-      base[f.key] = initial?.[f.key] ?? (f.type === "number" ? 0 : "");
+      base[f.key] = adminFieldDefault(f.type, initial?.[f.key]);
     }
     base.sort_order = initial?.sort_order ?? 0;
     return base;
@@ -169,6 +170,10 @@ function ManagerForm({
       const payload: Record<string, any> = {};
       for (const f of cfg.fields) {
         let v = values[f.key];
+        if (f.type === "boolean") {
+          payload[f.key] = Boolean(v);
+          continue;
+        }
         if (typeof v === "string") v = v.trim();
         if (f.type === "number") v = v === "" || v === null ? null : Number(v);
         if (f.type === "date") v = v || null;

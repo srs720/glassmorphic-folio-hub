@@ -64,6 +64,13 @@
       "when": 1796401927436,
       "tag": "0008_claim_crm_daily_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796432968635,
+      "tag": "0009_secure_public_portfolio_reads",
+      "breakpoints": true
     }
   ]
 }
