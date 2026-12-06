@@ -170,28 +170,39 @@ export const askSite = createServerFn({ method: "POST" })
       `not in the data, say so plainly in ${language}. Be warm, concise (under 130 words).\n\n` +
       `SITE DATA:\n${context}`;
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": apiKey,
+    let response: Response;
+    try {
+      response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts: [{ text: data.question }] }],
+            generationConfig: { maxOutputTokens: 600 },
+          }),
         },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: data.question }] }],
-          generationConfig: { maxOutputTokens: 600 },
-        }),
-      },
-    );
-    if (!response.ok) throw new Error("Gemini could not answer this question right now.");
+      );
+    } catch (error) {
+      console.error("Gemini API request failed before receiving a response:", error);
+      throw new Error("Gemini could not answer this question right now.");
+    }
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error(`Gemini API request failed [${response.status}]: ${errorBody}`);
+      throw new Error("Gemini could not answer this question right now.");
+    }
 
     type GeminiResponse = {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
     const result = await response.json() as GeminiResponse;
-    const answer = result.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
+    const answer = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
 
     return { answer: answer || "I couldn't find that on this site." };
   });
