@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import {
   Bold, Italic, List, ListOrdered, Heading2, Heading3, Quote, Undo, Redo, Image as ImageIcon, Link2,
 } from "lucide-react";
-import { uploadFile, getSignedUrl } from "@/lib/portfolio";
+import { uploadFile, getPublicUrl } from "@/lib/portfolio";
 
 function Btn({ active, onClick, title, children }: { active?: boolean; onClick: () => void; title: string; children: React.ReactNode }) {
   return (
@@ -63,7 +63,7 @@ export function RichTextEditor({
     if (!file || !editor) return;
     try {
       const path = await uploadFile(file, "posts");
-      const url = await getSignedUrl(path, 60 * 60 * 24 * 365);
+      const url = getPublicUrl(path);
       if (!url) throw new Error("no url");
       editor.chain().focus().setImage({ src: url, alt: file.name }).run();
     } catch {

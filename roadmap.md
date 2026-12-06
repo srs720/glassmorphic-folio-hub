@@ -7,3 +7,4 @@
 - [x] Run authenticated minute-level CRM checks for daily Bangladesh-time reminders and one-time event alerts.
 - [x] Verify reminder retries, timezone handling, and preview build.
 - [x] Protect MCP with OAuth and narrow anonymous reads of portfolio settings and people.
+- [ ] Fix public Gemini chat error reporting and public portfolio image delivery.

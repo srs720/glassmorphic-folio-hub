@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Upload, Save, Plus, Trash2, Pencil, X, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadFile, deleteFile, getSignedUrl } from "@/lib/portfolio";
+import { uploadFile, deleteFile, getPublicUrl } from "@/lib/portfolio";
 import { SignedImage } from "@/components/SignedImage";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
@@ -64,7 +64,7 @@ function SettingsForm() {
       setGreetingBn((q.data as any).greeting_bn ?? "");
       setIdentityLineBn((q.data as any).identity_line_bn ?? "");
       setSliderImages(((q.data as any).slider_images ?? []) as string[]);
-      getSignedUrl(q.data.resume_path).then(setResumeUrl);
+      setResumeUrl(getPublicUrl(q.data.resume_path));
     }
   }, [q.data]);
 

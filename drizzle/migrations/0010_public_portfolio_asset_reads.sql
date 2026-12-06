@@ -1,0 +1,1 @@
+ALTER POLICY "Read published portfolio assets" ON storage.objects USING (bucket_id = 'portfolio-assets');

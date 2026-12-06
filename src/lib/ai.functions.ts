@@ -188,21 +188,43 @@ export const askSite = createServerFn({ method: "POST" })
         },
       );
     } catch (error) {
-      console.error("Gemini API request failed before receiving a response:", error);
-      throw new Error("Gemini could not answer this question right now.");
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error("Gemini API request failed before receiving a response:", reason);
+      throw new Error(`Gemini API request failed before receiving a response: ${reason}`);
     }
 
     if (!response.ok) {
       const errorBody = await response.text();
       console.error(`Gemini API request failed [${response.status}]: ${errorBody}`);
-      throw new Error("Gemini could not answer this question right now.");
+      throw new Error(
+        `Gemini API request failed [${response.status} ${response.statusText}]: ${errorBody || "Empty response body"}`,
+      );
     }
 
     type GeminiResponse = {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{
+        finishReason?: string;
+        content?: { parts?: Array<{ text?: string }> };
+      }>;
+      promptFeedback?: { blockReason?: string; blockReasonMessage?: string };
     };
-    const result = await response.json() as GeminiResponse;
-    const answer = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    let result: GeminiResponse;
+    try {
+      result = await response.json() as GeminiResponse;
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error(`Gemini API returned invalid JSON [${response.status}]: ${reason}`);
+      throw new Error(`Gemini API returned invalid JSON [${response.status}]: ${reason}`);
+    }
+    const candidate = result.candidates?.[0];
+    const answer = candidate?.content?.parts?.find((part) => typeof part.text === "string")?.text?.trim();
 
-    return { answer: answer || "I couldn't find that on this site." };
+    if (!answer) {
+      const reason = result.promptFeedback?.blockReasonMessage ??
+        result.promptFeedback?.blockReason ?? candidate?.finishReason ?? "Gemini returned no text.";
+      console.error(`Gemini API returned no answer [${response.status}]: ${reason}`);
+      throw new Error(`Gemini API returned no answer [${response.status}]: ${reason}`);
+    }
+
+    return { answer };
   });

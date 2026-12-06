@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSignedUrl } from "@/lib/portfolio";
+import { getPublicUrl } from "@/lib/portfolio";
 
 export function SignedImage({
   path,
@@ -22,7 +22,7 @@ export function SignedImage({
     setLoadedUrl(null);
     setResolved(false);
     setFailedUrl(null);
-    getSignedUrl(path).then((u) => {
+    Promise.resolve(getPublicUrl(path)).then((u) => {
       if (!mounted) return;
       setUrl(u);
       setResolved(true);

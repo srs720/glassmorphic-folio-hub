@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getSignedUrl } from "@/lib/portfolio";
+import { getPublicUrl } from "@/lib/portfolio";
 
 /**
  * Auto-playing hero background.
- * All slides are resolved to signed URLs once and preloaded into the browser
+ * All slides are resolved to public URLs once and preloaded into the browser
  * cache, so the crossfade never waits on a network round-trip.
  */
 export function HeroSlider({
@@ -30,7 +30,7 @@ export function HeroSlider({
       return;
     }
     const resolveSlides = async () => {
-      const first = await getSignedUrl(paths[0]);
+      const first = getPublicUrl(paths[0]);
       if (cancelled) return;
       const initial = first ? [first] : [];
       setUrls(initial);
@@ -42,7 +42,7 @@ export function HeroSlider({
         img.src = first;
       }
 
-      const rest = await Promise.all(paths.slice(1).map((path) => getSignedUrl(path)));
+      const rest = paths.slice(1).map((path) => getPublicUrl(path));
       if (cancelled) return;
       setUrls([...initial, ...rest.filter((url): url is string => Boolean(url))]);
     };
