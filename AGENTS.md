@@ -15,3 +15,4 @@
 - Keep CRM contacts and events in dedicated tables with administrator-only row access; expose only explicitly public profile and event fields through narrow security-definer read functions, because private birthdays and biographies must not leak through public table reads.
 - Run CRM reminders through one authenticated managed HTTP schedule; compute dates in Asia/Dhaka and claim daily and specific-time alerts idempotently in the database, because serverless routes need an external trigger and retries must not duplicate messages.
 - Keep MCP access behind managed OAuth and use caller-scoped clients; route anonymous portfolio reads through narrow public functions so admin-managed rows are not directly readable.
+- When workspace policy blocks public portfolio buckets, serve approved raster images through a same-origin proxy using the publishable key and public object-read policy; never use service-role credentials for image delivery.

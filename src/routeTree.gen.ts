@@ -51,6 +51,7 @@ import { Route as AuthenticatedAdminSkillsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin.testimonials'
 import { Route as BnPostSlugRouteImport } from './routes/bn.post.$slug'
 import { Route as EnPostSlugRouteImport } from './routes/en.post.$slug'
+import { Route as MediaPortfolioAssetsSplatRouteImport } from './routes/media/portfolio-assets/$'
 import { Route as ApiPublicHooksCrmRemindersRouteImport } from './routes/api/public/hooks/crm-reminders'
 
 const IndexRoute = IndexRouteImport.update({
@@ -276,6 +277,12 @@ const EnPostSlugRoute = EnPostSlugRouteImport.update({
   path: '/en/post/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaPortfolioAssetsSplatRoute =
+  MediaPortfolioAssetsSplatRouteImport.update({
+    id: '/media/portfolio-assets/$',
+    path: '/media/portfolio-assets/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksCrmRemindersRoute =
   ApiPublicHooksCrmRemindersRouteImport.update({
     id: '/api/public/hooks/crm-reminders',
@@ -324,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/bn/post/$slug': typeof BnPostSlugRoute
   '/en/post/$slug': typeof EnPostSlugRoute
+  '/media/portfolio-assets/$': typeof MediaPortfolioAssetsSplatRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/hooks/crm-reminders': typeof ApiPublicHooksCrmRemindersRoute
 }
@@ -368,6 +376,7 @@ export interface FileRoutesByTo {
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/bn/post/$slug': typeof BnPostSlugRoute
   '/en/post/$slug': typeof EnPostSlugRoute
+  '/media/portfolio-assets/$': typeof MediaPortfolioAssetsSplatRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/hooks/crm-reminders': typeof ApiPublicHooksCrmRemindersRoute
 }
@@ -414,6 +423,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/bn/post/$slug': typeof BnPostSlugRoute
   '/en/post/$slug': typeof EnPostSlugRoute
+  '/media/portfolio-assets/$': typeof MediaPortfolioAssetsSplatRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/hooks/crm-reminders': typeof ApiPublicHooksCrmRemindersRoute
 }
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/admin/testimonials'
     | '/bn/post/$slug'
     | '/en/post/$slug'
+    | '/media/portfolio-assets/$'
     | '/admin/'
     | '/api/public/hooks/crm-reminders'
   fileRoutesByTo: FileRoutesByTo
@@ -504,6 +515,7 @@ export interface FileRouteTypes {
     | '/admin/testimonials'
     | '/bn/post/$slug'
     | '/en/post/$slug'
+    | '/media/portfolio-assets/$'
     | '/admin'
     | '/api/public/hooks/crm-reminders'
   id:
@@ -549,6 +561,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/testimonials'
     | '/bn/post/$slug'
     | '/en/post/$slug'
+    | '/media/portfolio-assets/$'
     | '/_authenticated/admin/'
     | '/api/public/hooks/crm-reminders'
   fileRoutesById: FileRoutesById
@@ -577,6 +590,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   BnPostSlugRoute: typeof BnPostSlugRoute
   EnPostSlugRoute: typeof EnPostSlugRoute
+  MediaPortfolioAssetsSplatRoute: typeof MediaPortfolioAssetsSplatRoute
   ApiPublicHooksCrmRemindersRoute: typeof ApiPublicHooksCrmRemindersRoute
 }
 
@@ -876,6 +890,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnPostSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media/portfolio-assets/$': {
+      id: '/media/portfolio-assets/$'
+      path: '/media/portfolio-assets/$'
+      fullPath: '/media/portfolio-assets/$'
+      preLoaderRoute: typeof MediaPortfolioAssetsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/crm-reminders': {
       id: '/api/public/hooks/crm-reminders'
       path: '/api/public/hooks/crm-reminders'
@@ -958,6 +979,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   BnPostSlugRoute: BnPostSlugRoute,
   EnPostSlugRoute: EnPostSlugRoute,
+  MediaPortfolioAssetsSplatRoute: MediaPortfolioAssetsSplatRoute,
   ApiPublicHooksCrmRemindersRoute: ApiPublicHooksCrmRemindersRoute,
 }
 export const routeTree = rootRouteImport

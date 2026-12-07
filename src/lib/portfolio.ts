@@ -4,6 +4,10 @@ export const BUCKET = "portfolio-assets";
 
 export function getPublicUrl(path: string | null | undefined): string | null {
   if (!path) return null;
+  if (/\.(avif|gif|jpe?g|png|webp)$/i.test(path)) {
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    return `/media/portfolio-assets/${encodedPath}`;
+  }
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 

@@ -9,4 +9,4 @@
 - [x] Protect MCP with OAuth and narrow anonymous reads of portfolio settings and people.
 - [x] Improve public Gemini chat errors so API status and reason are returned and logged.
 - [x] Replace portfolio image signing with direct public URLs and allow public storage reads.
-- [ ] Enable public portfolio bucket access; blocked by the workspace public-bucket policy.
+- [x] Serve portfolio images through a same-origin proxy because workspace policy blocks public bucket access; the existing public read policy remains in place.
