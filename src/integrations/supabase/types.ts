@@ -19,6 +19,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          is_active: boolean
           sort_order: number
           topic: string
           updated_at: string
@@ -28,6 +29,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          is_active?: boolean
           sort_order?: number
           topic: string
           updated_at?: string
@@ -36,6 +38,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          is_active?: boolean
           sort_order?: number
           topic?: string
           updated_at?: string

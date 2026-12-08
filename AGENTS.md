@@ -16,3 +16,4 @@
 - Run CRM reminders through one authenticated managed HTTP schedule; compute dates in Asia/Dhaka and claim daily and specific-time alerts idempotently in the database, because serverless routes need an external trigger and retries must not duplicate messages.
 - Keep MCP access behind managed OAuth and use caller-scoped clients; route anonymous portfolio reads through narrow public functions so admin-managed rows are not directly readable.
 - When workspace policy blocks public portfolio buckets, serve approved raster images through a same-origin proxy using the publishable key and public object-read policy; never use service-role credentials for image delivery.
+- Public AI chat uses only published portfolio data and AI knowledge explicitly marked active through the publishable client; gated CV content stays private, and public context is cached briefly as a best-effort optimization.

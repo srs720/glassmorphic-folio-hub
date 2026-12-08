@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin/ai")({
       fields: [
         { key: "topic", label: "Topic" },
         { key: "content", label: "Facts / private knowledge", type: "textarea" },
+        { key: "is_active", label: "Available to public assistant", type: "boolean" },
       ],
     }} />
   ),

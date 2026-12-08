@@ -7,6 +7,7 @@
 - [x] Run authenticated minute-level CRM checks for daily Bangladesh-time reminders and one-time event alerts.
 - [x] Verify reminder retries, timezone handling, and preview build.
 - [x] Protect MCP with OAuth and narrow anonymous reads of portfolio settings and people.
+- [x] Upgrade the public assistant with active-only AI knowledge, full public portfolio context, retries, and safe clickable internal links.
 - [x] Improve public Gemini chat errors so API status and reason are returned and logged.
 - [x] Replace portfolio image signing with direct public URLs and allow public storage reads.
 - [x] Serve portfolio images through a same-origin proxy because workspace policy blocks public bucket access; the existing public read policy remains in place.

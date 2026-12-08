@@ -78,6 +78,13 @@
       "when": 1796516667928,
       "tag": "0010_public_portfolio_asset_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796689221805,
+      "tag": "0011_public_ai_knowledge_visibility",
+      "breakpoints": true
     }
   ]
 }

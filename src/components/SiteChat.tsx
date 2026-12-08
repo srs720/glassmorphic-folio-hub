@@ -1,10 +1,57 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Sparkles, X, Send, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { askSite } from "@/lib/ai.functions";
 import { useLang } from "@/lib/i18n";
 
 type Msg = { role: "user" | "assistant"; text: string };
+
+function safeInternalHref(value: string): string | null {
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && ["shoiburrahman.com", "www.shoiburrahman.com"].includes(url.hostname)) {
+      return `${url.pathname}${url.search}${url.hash}`;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function MessageText({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  const pattern = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  let index = 0;
+
+  while ((match = pattern.exec(text)) !== null) {
+    const href = safeInternalHref(match[2] ?? "");
+    if (!href) continue;
+    if (match.index > cursor) parts.push(text.slice(cursor, match.index));
+    parts.push(
+      <a key={`link-${index}`} href={href} className="text-primary underline underline-offset-2 hover:text-highlight">
+        {match[1]}
+      </a>,
+    );
+    cursor = match.index + match[0].length;
+    index += 1;
+  }
+
+  if (cursor === 0) return <>{text}</>;
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return <>{parts}</>;
+}
+
+function friendlyFailure(question: string, locale: string): string {
+  const banglish = /\b(ami|amra|amar|amake|apni|tumi|tomar|kemon|kothay|kivabe|ki|keno|chai|ache|ase|hobe|korbo|korben|bolun|bolben|dorkar|lagbe|parbo|bhalo|valo|dhonnobad)\b/i;
+  return /[\u0980-\u09FF]/u.test(question) || banglish.test(question) || locale === "bn"
+    ? "দুঃখিত, এই মুহূর্তে উত্তর দিতে সমস্যা হচ্ছে। অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।"
+    : "Sorry, I couldn't answer just now. Please try again in a moment.";
+}
 
 /** Global floating AI assistant, available on every page. */
 export function SiteChat() {
@@ -31,8 +78,8 @@ export function SiteChat() {
     try {
       const res = await ask({ data: { question, locale: lang } });
       setMsgs((m) => [...m, { role: "assistant", text: res.answer }]);
-    } catch (err: any) {
-      setMsgs((m) => [...m, { role: "assistant", text: err?.message || t("chat_error") }]);
+    } catch {
+      setMsgs((m) => [...m, { role: "assistant", text: friendlyFailure(question, lang) }]);
     } finally {
       setBusy(false);
     }
@@ -74,7 +121,7 @@ export function SiteChat() {
                     : "mr-auto max-w-[90%] rounded-2xl bg-surface-2 px-3 py-2 text-sm text-foreground whitespace-pre-wrap"
                 }
               >
-                {m.text}
+                <MessageText text={m.text} />
               </div>
             ))}
             {busy && (
